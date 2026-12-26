@@ -1,0 +1,5 @@
+dist
+pnpm-lock.yaml
+.github
+CONTRIBUTING.md
+README.md

@@ -20,3 +20,18 @@ jobs:
             const link = pr.base.ref === 'main' ? /#\d+/ : /\b(close[sd]?|fix(es|ed)?|resolve[sd]?)\s+#\d+/i;
             if (!link.test(body)) errors.push('본문에 이슈 번호를 연결하세요.');
             if (errors.length) core.setFailed(errors.join('\n'));
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm build
