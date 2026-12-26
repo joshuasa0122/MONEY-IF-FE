@@ -1,0 +1,22 @@
+name: pr-check
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled, assigned, unassigned]
+permissions: {}
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const labels = pr.labels.map(l => l.name);
+            const body = pr.body || '';
+            const errors = [];
+            if (!pr.assignees.some(a => a.login === pr.user.login)) errors.push('Assignees에 작성자 본인을 지정하세요.');
+            if (!labels.some(n => n.startsWith('종류:'))) errors.push('종류 라벨이 없습니다.');
+            if (!labels.some(n => n.startsWith('담당:'))) errors.push('담당 라벨이 없습니다.');
+            const link = pr.base.ref === 'main' ? /#\d+/ : /\b(close[sd]?|fix(es|ed)?|resolve[sd]?)\s+#\d+/i;
+            if (!link.test(body)) errors.push('본문에 이슈 번호를 연결하세요.');
+            if (errors.length) core.setFailed(errors.join('\n'));
